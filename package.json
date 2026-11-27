@@ -1,0 +1,11 @@
+{
+  "name": "christmas-window-escape",
+  "private": true,
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "preview": "node scripts/serve.mjs"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2"
+  }
+}

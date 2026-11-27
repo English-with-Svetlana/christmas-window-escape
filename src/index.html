@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#542b16">
+<link rel="icon" href="data:,">
+<title>Christmas Window Escape</title>
+<style>html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#542b16;color:#fff3d8}#load-error{position:absolute;inset:15% 10% auto;text-align:center;font:1rem system-ui}</style>
+<main id="game" aria-label="Christmas Window Escape"></main>
+<p id="load-error" role="alert" hidden>The game could not load. Please reload to try again.</p>
+<noscript>Enable JavaScript to play.</noscript>
+<script type="module">
+  try {
+    const response = await fetch('./release.json', { cache: 'no-cache' });
+    if (!response.ok) throw new Error('Release manifest unavailable');
+    const release = await response.json();
+    for (const name of ['table', 'recipe', 'ingredients', 'parchment', 'keys', 'check']) {
+      const preload = document.createElement('link');
+      preload.rel = 'preload';
+      preload.as = 'image';
+      preload.href = release.images[name];
+      preload.fetchPriority = 'high';
+      document.head.append(preload);
+    }
+    const stylesheet = document.createElement('link');
+    stylesheet.rel = 'stylesheet';
+    stylesheet.href = release.css;
+    const styled = new Promise((resolve, reject) => {
+      stylesheet.onload = resolve;
+      stylesheet.onerror = reject;
+    });
+    document.head.append(stylesheet);
+    const [game] = await Promise.all([import(release.js), styled]);
+    await game.start(release.images);
+  } catch (error) {
+    console.error(error);
+    document.querySelector('#load-error').hidden = false;
+  }
+</script>
+</html>
